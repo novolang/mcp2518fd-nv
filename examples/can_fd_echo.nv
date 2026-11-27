@@ -47,6 +47,7 @@ fn field(label: Str, v: Int) [hw]
 @tier(embedded)
 fn send_counter(can: Mcp2518, n: Int) [hw]
     var out: Vec[u8; 64] = Vec.new()
+    // The 12 bytes fit the 64 the buffer holds.
     for i in 0..12
         let _ = out.push(((n + i) & 0xFF) as u8)
     let code = can.send_fd_in(0, canframe.fd_frame(0x123, 12, true), var out, n)

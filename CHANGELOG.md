@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-11-27
+
+`examples/can_fd_echo.nv` says in a comment why the `push` calls that fill the frame drop their `Result`: the 12 bytes fit the buffer.  No signature of the package changed.
+
 ## 0.2.0 — 2026-11-12
 
 The release depends on devices-nv 0.4.0, embedded-hal-nv 0.4.0 and can-nv 0.1.4.
