@@ -2,7 +2,7 @@
 
 ## 0.2.1 — 2026-11-27
 
-`examples/can_fd_echo.nv` says in a comment why the `push` calls that fill the frame drop their `Result`: the 12 bytes fit the buffer.  No signature of the package changed.
+`examples/can_fd_echo.nv` says in a comment why the `push` calls that fill the frame drop their `Result`: the 12 bytes fit the buffer.  The test double `FakeSpi.read` in `tests/mcp2518fd_tests.nv` returns its empty list without a `system` block: a function of a file in `tests/` that names no `@tier` is checked at `app`, which refuses the block (E4000), so `novo test` ran no test.  The 89 tests pass.  No signature of the package and no line of `src/` changed.
 
 ## 0.2.0 — 2026-11-12
 

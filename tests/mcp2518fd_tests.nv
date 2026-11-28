@@ -1843,8 +1843,7 @@ impl SpiBus for FakeSpi
         let _ = data.len()
 
     fn read(self, n: Int) -> [u8] [hw]
-        system
-            return []
+        []
 
 struct FakePins
     ev: HashMap<Int, Int>
