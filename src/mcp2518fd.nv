@@ -92,6 +92,7 @@
 // implements over a board's handles and a test implements over a double of
 // the part.
 
+use std.math
 use embedded_hal.{ BoardSpi, BoardGpio, BoardTimer, SpiBus, GpioOut, Timer, CanBus, CanBusFrame, CanBusFdFrame, CanBusErrors }
 use dev_bus.{ DeviceWiring }
 use canframe
@@ -394,9 +395,7 @@ pub fn timing_rate(fsys: Int, t: Mcp2518Timing) -> Int
 pub fn tdc_bits(data_rate: Int, t: Mcp2518Timing) -> Int
     if data_rate < 1000000
         return 0
-    var offset = t.brp * t.tseg1
-    if offset > 63
-        offset = 63
+    let offset = math.min(t.brp * t.tseg1, 63)
     (2 << 16) | (offset << 8)
 
 // The registers of the bit timings the sheet's two crystals make at the
@@ -445,13 +444,7 @@ pub fn spi_safe_hz(osc_hz: Int) -> Int
 // The SPI clock for the system clock `sysclk` once it is stable: the
 // request, limited to 17/40 of the system clock and to 20 MHz.
 pub fn spi_hz_for(sysclk: Int, request: Int) -> Int
-    var hz = request
-    let limit = sysclk * SAFE_NUM / SAFE_DEN
-    if hz > limit
-        hz = limit
-    if hz > SPI_MAX_HZ
-        hz = SPI_MAX_HZ
-    hz
+    math.min(math.min(request, sysclk * SAFE_NUM / SAFE_DEN), SPI_MAX_HZ)
 
 // ── Message objects ──────────────────────────────────────────────────
 
@@ -1475,8 +1468,7 @@ pub fn spi_ready<B: SpiBus, G: GpioOut>(bus: B, pins: G, w: DeviceWiring, hz: In
 // The level of the INT pin, 1 or 0, or -1 for a wiring with no interrupt
 // pin.
 pub fn irq_level_of<G: GpioOut>(pins: G, w: DeviceWiring) -> Int [hw]
-    let Some(irq) = w.irq else return -1
-    pins.get(irq)
+    dev_bus.wiring_irq_level(pins, w)
 
 impl FdLink for Mcp2518Link
     fn link_xfer(self, tx: SpiBuf, n: Int, var dst: SpiBuf) -> Bool [hw]

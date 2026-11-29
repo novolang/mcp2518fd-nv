@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.2 — 2026-11-29
+
+The package asks for devices-nv ^0.4.1 and novo 0.26.3 or later, for the interrupt-level read that devices-nv holds and the minimum that the standard library holds.
+
+### Changed
+
+- `tdc_bits` and `spi_hz_for` hold their values with `math.min`, and `irq_level_of` reads the line with `dev_bus.wiring_irq_level`.  No signature and no answer changed.
+- `word_at` keeps its body: `bytes.read_u32_le` over an `SpiBuf` makes the image of `examples/can_fd_echo.nv` 20 bytes larger on nrf54lm20-dk and on nrf52-qemu.
+- The package keeps `FdLink` and its own `reg_read` and `reg_write`: the part frames each register access as an instruction over `link_xfer`, with 32-bit registers, so `RegPort` does not apply.
+- Image size of `examples/can_fd_echo.nv`, flash total, before and after: 18,980 bytes on nrf52840-dk, 19,976 on nrf54lm20-dk and 18,144 on nrf52-qemu, equal in each.
+
 ## 0.2.1 — 2026-11-27
 
 `examples/can_fd_echo.nv` says in a comment why the `push` calls that fill the frame drop their `Result`: the 12 bytes fit the buffer.  The test double `FakeSpi.read` in `tests/mcp2518fd_tests.nv` returns its empty list without a `system` block: a function of a file in `tests/` that names no `@tier` is checked at `app`, which refuses the block (E4000), so `novo test` ran no test.  The 89 tests pass.  No signature of the package and no line of `src/` changed.

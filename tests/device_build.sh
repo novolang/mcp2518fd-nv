@@ -24,12 +24,12 @@ cp "$PKG/examples/can_fd_echo.nv" "$WORK/src/main.nv"
 cat > "$WORK/novo.toml" <<EOF
 [package]
 name    = "mcp2518fd-nv-device"
-version = "0.2.0"
+version = "0.2.2"
 main    = "src/main.nv"
 
 [dependencies]
 mcp2518fd-nv     = { path = "$PKG" }
-devices-nv      = "^0.4.0"
+devices-nv      = "^0.4.1"
 embedded-hal-nv = "^0.4.0"
 can-nv          = "^0.1.4"
 EOF
