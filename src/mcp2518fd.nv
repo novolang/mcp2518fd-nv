@@ -506,10 +506,6 @@ fn put_word(var tx: SpiBuf, v: Int)
     let _ = tx.push(((v >> 16) & 0xFF) as u8)
     let _ = tx.push(((v >> 24) & 0xFF) as u8)
 
-// The little-endian word at `at` in a buffer.
-fn word_at(b: SpiBuf, at: Int) -> Int
-    b[at] as Int | (b[at + 1] as Int << 8) | (b[at + 2] as Int << 16) | (b[at + 3] as Int << 24)
-
 // READ: `n` bytes from `addr` into `dst`.
 pub fn regs_read<L: FdLink>(l: L, addr: Int, n: Int, var dst: SpiBuf) -> Bool [hw]
     var tx: SpiBuf = Vec.new()
@@ -523,7 +519,7 @@ pub fn reg_read<L: FdLink>(l: L, addr: Int) -> ?Int [hw]
     var b: SpiBuf = Vec.new()
     if not regs_read(l, addr, 4, var b)
         return None
-    Some(word_at(b, 0))
+    Some(bytes.read_u32_le(b, 0))
 
 // One byte of a register.
 pub fn byte_read<L: FdLink>(l: L, addr: Int) -> ?Int [hw]
@@ -903,7 +899,7 @@ fn tx_slot<L: FdLink>(l: L, queue: Int) -> Int [hw]
         return -1
     if (b[0] as Int & 1) == 0
         return -2
-    word_at(b, 4)
+    bytes.read_u32_le(b, 4)
 
 // Writes the object in `tx` (its header already holding the address) and
 // then sets UINC and TXREQ together in the control register's byte 1.  0 on
@@ -1028,12 +1024,12 @@ pub fn fd_receive<L: FdLink>(l: L, var data: Vec[u8; 64]) -> CanFdFrame [hw]
         return canframe.fd_fault(canframe.CAN_FAULT_DISCONNECTED)
     if (st[0] as Int & 1) == 0
         return canframe.fd_none()
-    let addr = RAM_START + word_at(st, 4)
+    let addr = RAM_START + bytes.read_u32_le(st, 4)
     var hdr: SpiBuf = Vec.new()
     if not regs_read(l, addr, 16, var hdr)
         return canframe.fd_fault(canframe.CAN_FAULT_DISCONNECTED)
-    let r0 = word_at(hdr, 0)
-    let r1 = word_at(hdr, 4)
+    let r0 = bytes.read_u32_le(hdr, 0)
+    let r1 = bytes.read_u32_le(hdr, 4)
     let extended = (r1 & 0x10) != 0
     let remote = (r1 & 0x20) != 0
     let brs = (r1 & 0x40) != 0
@@ -1114,10 +1110,10 @@ pub fn tef_read<L: FdLink>(l: L) -> Mcp2518Event [hw]
     if (st[0] as Int & 1) == 0
         return Mcp2518Event { id: 0, flags: 0, len: 0, seq: -1 }
     var obj: SpiBuf = Vec.new()
-    if not regs_read(l, RAM_START + word_at(st, 4), 8, var obj)
+    if not regs_read(l, RAM_START + bytes.read_u32_le(st, 4), 8, var obj)
         return Mcp2518Event { id: 0, flags: 0, len: 0, seq: -2 }
-    let t0 = word_at(obj, 0)
-    let t1 = word_at(obj, 4)
+    let t0 = bytes.read_u32_le(obj, 0)
+    let t1 = bytes.read_u32_le(obj, 4)
     let extended = (t1 & 0x10) != 0
     let fd = (t1 & 0x80) != 0
     var flags = 0

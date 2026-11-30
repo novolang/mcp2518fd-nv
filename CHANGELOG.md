@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3 — 2026-11-30
+
+### Changed
+
+- The eight reads of a little-endian 32-bit word out of an `SpiBuf` call `bytes.read_u32_le` in place of the private `word_at`, which is removed. No signature and no answer changed. The package needs novo 0.26.7 or later, whose reader over a `Vec[u8; N]` links smaller than the shifts: the image of `examples/can_fd_echo.nv`, flash total, before and after, is 18,980 and 18,916 bytes on nrf52840-dk, 19,976 and 19,912 on nrf54lm20-dk and 18,128 and 18,064 on nrf52-qemu.
+
 ## 0.2.2 — 2026-11-29
 
 The package asks for devices-nv ^0.4.1 and novo 0.26.3 or later, for the interrupt-level read that devices-nv holds and the minimum that the standard library holds.
